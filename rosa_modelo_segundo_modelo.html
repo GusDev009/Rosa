@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Uma Rosa para uma Rosa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: radial-gradient(circle at center, #1a050b 0%, #050002 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            cursor: pointer;
+        }
+        .controles-som {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px 6px 6px;
+            background: rgba(255, 80, 130, 0.16);
+            border: 1px solid rgba(255, 150, 180, 0.4);
+            border-radius: 25px;
+            backdrop-filter: blur(6px);
+            z-index: 10;
+        }
+        .btn-som {
+            background: rgba(255, 80, 130, 0.25);
+            border: 1px solid rgba(255, 150, 180, 0.45);
+            color: #ffd1dc;
+            padding: 6px 12px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+        }
+        .btn-som:hover {
+            background: rgba(255, 80, 130, 0.45);
+            transform: scale(1.03);
+        }
+        .slider-volume {
+            width: 78px;
+            height: 4px;
+            accent-color: #ff85a8;
+            cursor: pointer;
+            background: rgba(255, 209, 220, 0.3);
+            border-radius: 999px;
+            touch-action: pan-x;
+        }
+        @media (max-width: 600px) {
+            .controles-som {
+                top: 16px;
+                right: 16px;
+                gap: 8px;
+                padding: 5px 10px 5px 5px;
+            }
+            .slider-volume {
+                width: 58px;
+            }
+        }
+        .mensagem {
+            position: absolute;
+            bottom: 30px;
+            width: 90%;
+            text-align: center;
+            font-size: 1.15rem;
+            color: #ff99b5;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 50, 200, 0.7);
+            animation: pulsar 2.5s infinite ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes pulsar {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controles-som">
+        <button class="btn-som" id="btnSom">Tocar música 🎵</button>
+        <input
+            type="range"
+            id="sliderVolume"
+            class="slider-volume"
+            min="0"
+            max="100"
+            value="60"
+            aria-label="Volume da música"
+        >
+    </div>
+
+    <canvas id="canvas"></canvas>
+    <div class="mensagem">UMA ROSA PARA MINHA ROSA ❤️</div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const frases = [
+            "Eu te amo", "I love you", "Te amo", "Je t'aime", "Ti amo",
+            "Ich liebe dich", "愛してる", "사랑해", "我爱你", "Я тебя люблю",
+            "أحبك", "Σ' αγαπώ", "Ik hou van jou", "Jag älskar dig", "Te iubesc",
+            "Kocham cię", "Seni seviyorum", "Mahal kita", "Anh yêu em", "Miluji tě"
+        ];
+
+        let mouseX = 0;
+        let mouseY = 0;
+        let ultimoCentroX = width / 2;
+        let ultimoCentroY = height / 2 - 45;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - width / 2) * 0.025;
+            mouseY = (e.clientY - height / 2) * 0.025;
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            mouseX = (touch.clientX - width / 2) * 0.035;
+            mouseY = (touch.clientY - height / 2) * 0.035;
+        }, { passive: true });
+
+        // Partículas brilhantes ao fundo
+        const particulas = [];
+        for (let i = 0; i < 65; i++) {
+            particulas.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.random() * 2.5 + 0.5,
+                speedY: Math.random() * 0.6 + 0.2,
+                opacity: Math.random() * 0.7 + 0.2
+            });
+        }
+
+        // Corações ao clicar ou tocar
+        const coracoes = [];
+
+        function soltarCoracoes(x, y, quantidade = 12) {
+            for (let i = 0; i < quantidade; i++) {
+                const angulo = Math.random() * Math.PI * 2;
+                const velocidade = 1.2 + Math.random() * 2.8;
+                coracoes.push({
+                    x,
+                    y,
+                    vx: Math.cos(angulo) * velocidade * 0.6,
+                    vy: Math.sin(angulo) * velocidade * 0.6 - 1.6,
+                    tamanho: 7 + Math.random() * 10,
+                    rotacao: (Math.random() - 0.5) * 0.7,
+                    vr: (Math.random() - 0.5) * 0.04,
+                    vida: 1,
+                    decaimento: 0.012 + Math.random() * 0.01,
+                    matiz: 335 + Math.random() * 30
+                });
+            }
+            if (coracoes.length > 180) {
+                coracoes.splice(0, coracoes.length - 180);
+            }
+        }
+
+        window.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.controles-som')) return;
+            const distanciaCentro = Math.hypot(e.clientX - ultimoCentroX, e.clientY - ultimoCentroY);
+            const quantidade = distanciaCentro < 110 ? 18 : 12;
+            soltarCoracoes(e.clientX, e.clientY, quantidade);
+        });
+
+        // === ÁUDIO COM FADE-IN E SLIDER ===
+        const musica = new Audio('my girl.mpeg');
+        musica.loop = true;
+        musica.volume = 0;
+
+        const DURACAO_FADE_MS = 2500;
+        let tocando = false;
+        let fadeTimer = null;
+
+        const btnSom = document.getElementById('btnSom');
+        const sliderVolume = document.getElementById('sliderVolume');
+        let volumeAlvo = Number(sliderVolume.value) / 100;
+
+        function cancelarFade() {
+            if (fadeTimer !== null) {
+                clearInterval(fadeTimer);
+                fadeTimer = null;
+            }
+        }
+
+        function fadeVolume(destino, duracaoMs, aoTerminar = null) {
+            cancelarFade();
+
+            const volumeInicial = musica.volume;
+            const diferenca = destino - volumeInicial;
+            const passos = Math.max(1, Math.round(duracaoMs / 50));
+            let passoAtual = 0;
+
+            fadeTimer = setInterval(() => {
+                passoAtual++;
+                const progresso = Math.min(passoAtual / passos, 1);
+                const eased = 1 - Math.pow(1 - progresso, 2);
+                musica.volume = Math.max(0, Math.min(1, volumeInicial + diferenca * eased));
+
+                if (progresso >= 1) {
+                    cancelarFade();
+                    if (aoTerminar) aoTerminar();
+                }
+            }, 50);
+        }
+
+        sliderVolume.addEventListener('input', () => {
+            volumeAlvo = Number(sliderVolume.value) / 100;
+            if (tocando) {
+                cancelarFade();
+                musica.volume = volumeAlvo;
+            }
+        });
+
+        btnSom.addEventListener('click', async () => {
+            if (tocando) {
+                tocando = false;
+                btnSom.textContent = 'Tocar música 🎵';
+                fadeVolume(0, 500, () => musica.pause());
+            } else {
+                try {
+                    musica.volume = 0;
+                    await musica.play();
+                    tocando = true;
+                    btnSom.textContent = 'Pausar música ⏸️';
+                    fadeVolume(volumeAlvo, DURACAO_FADE_MS);
+                } catch (err) {
+                    console.error('Erro ao tocar o áudio:', err);
+                    btnSom.textContent = 'Arquivo não encontrado ⚠️';
+                }
+            }
+        });
+
+        // === ANIMAÇÃO DA ROSA ===
+        let tempo = 0;
+
+        function desenharCoracao(x, y, tamanho, rotacao, cor) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotacao);
+            ctx.scale(tamanho / 16, tamanho / 16);
+
+            ctx.beginPath();
+            ctx.moveTo(0, 5);
+            ctx.bezierCurveTo(0, 2, -5, -4, -10, -4);
+            ctx.bezierCurveTo(-16, -4, -16, 4, -16, 4);
+            ctx.bezierCurveTo(-16, 10, -8, 15, 0, 21);
+            ctx.bezierCurveTo(8, 15, 16, 10, 16, 4);
+            ctx.bezierCurveTo(16, 4, 16, -4, 10, -4);
+            ctx.bezierCurveTo(5, -4, 0, 2, 0, 5);
+            ctx.closePath();
+
+            ctx.fillStyle = cor;
+            ctx.shadowColor = 'rgba(255, 80, 150, 0.85)';
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function desenhar() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Partículas de fundo
+            particulas.forEach(p => {
+                p.y -= p.speedY;
+                if (p.y < -10) {
+                    p.y = height + 10;
+                    p.x = Math.random() * width;
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 120, 150, ${p.opacity})`;
+                ctx.fill();
+            });
+
+            // Corações disparados por clique ou toque
+            for (let i = coracoes.length - 1; i >= 0; i--) {
+                const c = coracoes[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy -= 0.025;
+                c.vx *= 0.985;
+                c.rotacao += c.vr;
+                c.vida -= c.decaimento;
+
+                if (c.vida <= 0) {
+                    coracoes.splice(i, 1);
+                    continue;
+                }
+
+                desenharCoracao(
+                    c.x,
+                    c.y,
+                    c.tamanho,
+                    c.rotacao,
+                    `hsla(${c.matiz}, 100%, 72%, ${c.vida})`
+                );
+            }
+
+            tempo += 0.015;
+
+            const isMobile = width < 600;
+            const centerX = width / 2 + Math.sin(tempo * 0.8) * 10 + mouseX;
+            const centerY = height / 2 - (isMobile ? 55 : 45) + Math.cos(tempo * 0.6) * 8 + mouseY;
+            ultimoCentroX = centerX;
+            ultimoCentroY = centerY;
+
+            const tamanhoCaule = isMobile ? 210 : 280;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY + 20);
+            ctx.quadraticCurveTo(
+                centerX - 25 + Math.sin(tempo) * 8,
+                centerY + tamanhoCaule * 0.55,
+                centerX - 8,
+                centerY + tamanhoCaule
+            );
+            ctx.strokeStyle = '#2d6a4f';
+            ctx.lineWidth = isMobile ? 5 : 6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(centerX - 30, centerY + tamanhoCaule * 0.5, isMobile ? 22 : 28, isMobile ? 10 : 12, -0.5 + Math.sin(tempo) * 0.08, 0, Math.PI * 2);
+            ctx.fillStyle = '#40916c';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(centerX + 18, centerY + tamanhoCaule * 0.68, isMobile ? 20 : 24, isMobile ? 9 : 10, 0.5 - Math.sin(tempo) * 0.08, 0, Math.PI * 2);
+            ctx.fillStyle = '#52b788';
+            ctx.fill();
+            ctx.restore();
+
+            const numPontos = 140;
+            const escalaBase = Math.min(width, height) * (isMobile ? 0.0029 : 0.0024);
+
+            for (let i = 0; i < numPontos; i++) {
+                const angulo = i * 2.39996 + tempo * 0.12;
+                const raio = Math.sqrt(i) * 14.5 * escalaBase * (1 + 0.04 * Math.sin(tempo * 2 + i * 0.15));
+                const modPetala = 1 + 0.14 * Math.sin(5 * angulo + tempo * 0.4);
+
+                const x = centerX + Math.cos(angulo) * raio * modPetala;
+                const y = centerY + Math.sin(angulo) * raio * modPetala * 0.88;
+
+                const progresso = i / numPontos;
+                const r = Math.floor(170 + progresso * 85);
+                const g = Math.floor(10 + progresso * 90);
+                const b = Math.floor(45 + progresso * 85);
+                const alpha = 0.72 + 0.28 * Math.sin(tempo * 2 + i * 0.5);
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angulo + Math.PI / 2);
+
+                const fontSize = isMobile
+                    ? Math.floor(8.5 + progresso * 4)
+                    : Math.floor(9.5 + progresso * 4.5);
+
+                ctx.font = `bold ${fontSize}px Arial`;
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                ctx.textAlign = 'center';
+                ctx.shadowColor = `rgba(255, 40, 100, 0.55)`;
+                ctx.shadowBlur = 7;
+
+                const texto = frases[i % frases.length];
+                ctx.fillText(texto, 0, 0);
+
+                ctx.restore();
+            }
+
+            requestAnimationFrame(desenhar);
+        }
+
+        desenhar();
+    </script>
+</body>
+</html>
