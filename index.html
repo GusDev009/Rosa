@@ -65,6 +65,115 @@
             border-radius: 999px;
             touch-action: pan-x;
         }
+        .cartinha-notif {
+            position: fixed;
+            left: 20px;
+            bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: rgba(38, 10, 20, 0.8);
+            border: 1px solid rgba(255, 150, 185, 0.45);
+            color: #ffe6ee;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 16px rgba(255, 70, 130, 0.25);
+            z-index: 20;
+            animation: balancarNotif 3.2s ease-in-out infinite;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .cartinha-notif:hover {
+            border-color: rgba(255, 185, 210, 0.85);
+        }
+        .cartinha-icone {
+            font-size: 1.25rem;
+        }
+        .cartinha-texto {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            line-height: 1.15;
+        }
+        .cartinha-texto strong {
+            font-size: 0.85rem;
+        }
+        .cartinha-texto small {
+            font-size: 0.72rem;
+            color: #ffadc6;
+        }
+        .cartinha-ponto {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff5c8d;
+            box-shadow: 0 0 8px #ff5c8d;
+        }
+        @keyframes balancarNotif {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            15% { transform: translateY(-4px) rotate(-2.5deg); }
+            30% { transform: translateY(0) rotate(2deg); }
+            45% { transform: translateY(-2px) rotate(-1deg); }
+            60% { transform: translateY(0) rotate(0deg); }
+        }
+        .modal-cartinha {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(5, 0, 2, 0.68);
+            backdrop-filter: blur(6px);
+            z-index: 30;
+        }
+        .modal-cartinha[hidden] {
+            display: none;
+        }
+        .carta-box {
+            position: relative;
+            width: min(92vw, 440px);
+            max-height: 78vh;
+            overflow-y: auto;
+            padding: 26px 22px 24px;
+            border-radius: 22px;
+            background: linear-gradient(160deg, rgba(46, 12, 24, 0.96), rgba(18, 4, 10, 0.98));
+            border: 1px solid rgba(255, 155, 190, 0.45);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            color: #fff0f5;
+        }
+        .carta-selo {
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ff9bb8;
+            margin-bottom: 6px;
+        }
+        .carta-box h2 {
+            font-size: 1.35rem;
+            margin-bottom: 14px;
+        }
+        .carta-corpo p {
+            font-size: 0.96rem;
+            line-height: 1.62;
+            color: #ffd9e5;
+            margin-bottom: 12px;
+        }
+        .carta-corpo p:last-child {
+            margin-bottom: 0;
+        }
+        .carta-fechar {
+            position: sticky;
+            top: 0;
+            float: right;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 170, 200, 0.35);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffd9e5;
+            cursor: pointer;
+        }
         @media (max-width: 600px) {
             .controles-som {
                 top: 16px;
@@ -74,6 +183,11 @@
             }
             .slider-volume {
                 width: 58px;
+            }
+            .cartinha-notif {
+                left: 14px;
+                bottom: 76px;
+                padding: 8px 12px;
             }
         }
         .mensagem {
@@ -107,6 +221,34 @@
             value="60"
             aria-label="Volume da música"
         >
+    </div>
+
+    <button class="cartinha-notif" id="btnCartinha" type="button" aria-expanded="false" aria-controls="modalCartinha">
+        <span class="cartinha-icone" aria-hidden="true">✉️</span>
+        <span class="cartinha-texto">
+            <strong>1 nova cartinha</strong>
+            <small>Toque para abrir</small>
+        </span>
+        <span class="cartinha-ponto" aria-hidden="true"></span>
+    </button>
+
+    <div class="modal-cartinha" id="modalCartinha" hidden>
+        <div class="carta-box" role="dialog" aria-modal="true" aria-labelledby="tituloCarta">
+            <button class="carta-fechar" id="fecharCarta" type="button" aria-label="Fechar cartinha">✕</button>
+            <p class="carta-selo">Uma carta para minha Donzela.</p>
+            <h2 id="tituloCarta">O presente entregue pelo tempo.</h2>
+            <div class="carta-corpo">
+                <p>Oi, minha rainha, como está vossa senhoria? Permita-me pular um pouco da cordialidade e entrar para o pessoal.</p>
+                <p>Hehehe, começar uma carta assim me deixou animado. Enfim, estou escrevendo essa cartinha digital para lhe desejar um feliz aniversário, muitos anos de vida, e... Vou sair desse padrão automático e irei falar com minhas palavras.</p>
+                <p>Fazem 4 meses e 4 dias, 7h e 40min desde o dia em que nos conhecemos; confesso que o tempo passou muito rápido e parece que eu conheço você há mais tempo, pois temos uma intimidade de outro mundo. Fico muito honrado e feliz em te conhecer; você foi uma das melhores coisas que aconteceram esse ano.</p>
+                <p>Posso afirmar com todas as minhas palavras que meu ano melhorou depois que você apareceu. Você é incrível, me encanta a forma que você é atenciosa com quem ama, seu jeitinho de falar que eu sou apaixonado. Se eu pudesse, roubava você para mim e a colocaria em um potinho para ficar para sempre ao meu lado.</p>
+                <p>Da ponta do seu cabelo até mesmo a sua cintura me fascina (nunca vi seu pezinho para dizer até a ponta do pé, mas se você é linda e perfeita da cintura para cima, da cintura para baixo você deve completar a beleza, atingindo infinitas porcentagens de beleza e perfeição).</p>
+                <p>Se você fosse uma pintura, eu diria que seria a Noite Estrelada de Van Gogh. Você deve estar se perguntando o motivo, né? Pois então falarei: os detalhes do céu representam o seu olhar vasto e infinitamente lindo; a luz do luar e das estrelas que iluminam a cidade é como sua personalidade — nenhum dia é igual ao outro, cada dia uma fase nova, cada dia uma história e um viver novo, que, como as estrelas, todos dias mudando e brilhando cada dia mais.</p>
+                <p>Mas você pode se perguntar: e aquela flor gigante e escura que aparece na pintura? É nessa hora que a vida interpreta a arte: assim como a coluna de flores que aparece no quadro consome uma parte, sendo completamente visível, assim é você em meus olhos. Independe se as estrelas ou a cidade iluminada são chamativas, somente você se destaca; minha atenção é voltada para você, quanto mais fixo meu olhar, mais linda fica, e a cada novo observar continuo a me encantar.</p>
+                <p>No momento só posso lhe desejar, então lhe desejo um excelente dia de aniversário. No momento não posso estar presente pessoalmente, mas, se virtualmente lhe agradar, então me disponibilizarei para te acompanhar, amar e cuidar.</p>
+                <p>Feliz aniversário, minha rainha, amo-te profundamente. Mesmo longe, você mora em meus pensamentos.</p>
+            </div>
+        </div>
     </div>
 
     <canvas id="canvas"></canvas>
@@ -185,10 +327,37 @@
         }
 
         window.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('.controles-som')) return;
+            if (e.target.closest('.controles-som, .cartinha-notif, .carta-box')) return;
             const distanciaCentro = Math.hypot(e.clientX - ultimoCentroX, e.clientY - ultimoCentroY);
             const quantidade = distanciaCentro < 110 ? 18 : 12;
             soltarCoracoes(e.clientX, e.clientY, quantidade);
+        });
+
+        // === CARTINHA DE NOTIFICAÇÃO ===
+        const btnCartinha = document.getElementById('btnCartinha');
+        const modalCartinha = document.getElementById('modalCartinha');
+        const fecharCarta = document.getElementById('fecharCarta');
+
+        function abrirCarta() {
+            modalCartinha.hidden = false;
+            btnCartinha.setAttribute('aria-expanded', 'true');
+            btnCartinha.style.animation = 'none';
+            const ponto = btnCartinha.querySelector('.cartinha-ponto');
+            if (ponto) ponto.style.display = 'none';
+        }
+
+        function fecharModalCarta() {
+            modalCartinha.hidden = true;
+            btnCartinha.setAttribute('aria-expanded', 'false');
+        }
+
+        btnCartinha.addEventListener('click', abrirCarta);
+        fecharCarta.addEventListener('click', fecharModalCarta);
+        modalCartinha.addEventListener('click', (e) => {
+            if (e.target === modalCartinha) fecharModalCarta();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modalCartinha.hidden) fecharModalCarta();
         });
 
         // === ÁUDIO COM FADE-IN E SLIDER ===
