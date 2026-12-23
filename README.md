@@ -1,5 +1,4 @@
-# Rosa
-Presente de aniversário para minha princesinha.
+# Presente de aniversário para minha princesinha.
 
           Eu te amo · I love you · Te amo
         Je t'aime  .---"""---.  Ti amo
